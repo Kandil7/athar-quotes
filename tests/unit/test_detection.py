@@ -29,17 +29,23 @@ def test_quoted_without_cue_is_unknown(detector):
 
 
 def test_cue_without_quotes_takes_rest_of_sentence(detector):
-    (span,) = detector.detect("قال رسول الله ﷺ إنما الأعمال بالنيات وإنما لكل امرئ ما نوى. ثم شرح", scan_untagged=False)
+    (span,) = detector.detect(
+        "قال رسول الله ﷺ إنما الأعمال بالنيات وإنما لكل امرئ ما نوى. ثم شرح", scan_untagged=False
+    )
     assert span.method is DetectionMethod.CUE and span.text.startswith("إنما الأعمال")
 
 
 def test_untagged_scan_finds_quranic_phrase(detector):
     spans = detector.detect("وكما نعلم فإن الحمد لله رب العالمين هي البداية")
-    assert [(s.method, s.text) for s in spans] == [(DetectionMethod.UNTAGGED, "الحمد لله رب العالمين")]
+    assert [(s.method, s.text) for s in spans] == [
+        (DetectionMethod.UNTAGGED, "الحمد لله رب العالمين")
+    ]
 
 
 def test_untagged_scan_can_be_disabled(detector):
-    assert detector.detect("وكما نعلم فإن الحمد لله رب العالمين هي البداية", scan_untagged=False) == []
+    assert (
+        detector.detect("وكما نعلم فإن الحمد لله رب العالمين هي البداية", scan_untagged=False) == []
+    )
 
 
 def test_no_probe_means_no_untagged_spans():

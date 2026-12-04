@@ -11,15 +11,27 @@ from athar_quotes.infrastructure.matching.windows import SameGroupWindow, Single
 @pytest.fixture()
 def quran(quran_records):
     s = Settings().quran
-    return IndexedMatcher(QuoteKind.QURAN, quran_records, normalizer=ArabicNormalizer(),
-                          similarity=CharSimilarity(), windows=SameGroupWindow(s.max_window), config=s)
+    return IndexedMatcher(
+        QuoteKind.QURAN,
+        quran_records,
+        normalizer=ArabicNormalizer(),
+        similarity=CharSimilarity(),
+        windows=SameGroupWindow(s.max_window),
+        config=s,
+    )
 
 
 @pytest.fixture()
 def hadith(hadith_records):
     s = Settings().hadith
-    return IndexedMatcher(QuoteKind.HADITH, hadith_records, normalizer=ArabicNormalizer(),
-                          similarity=WordSimilarity(), windows=SingleRecordWindow(), config=s)
+    return IndexedMatcher(
+        QuoteKind.HADITH,
+        hadith_records,
+        normalizer=ArabicNormalizer(),
+        similarity=WordSimilarity(),
+        windows=SingleRecordWindow(),
+        config=s,
+    )
 
 
 def test_quran_exact(quran):
@@ -43,12 +55,19 @@ def test_quran_one_letter_error_is_near_and_points_to_the_right_verse(quran):
 
 
 def test_quran_fabricated_text_not_found(quran):
-    assert quran.verify("إن مع العسر يسرا وإن الله يحب المتقين في كل وقت وحين").verdict is Verdict.NOT_FOUND
+    assert (
+        quran.verify("إن مع العسر يسرا وإن الله يحب المتقين في كل وقت وحين").verdict
+        is Verdict.NOT_FOUND
+    )
 
 
 def test_quran_duplicate_verse_is_ambiguous(quran):
     r = quran.verify("فبأي آلاء ربكما تكذبان")
-    assert r.verdict is Verdict.EXACT and r.ambiguous and [m.ref for m in r.matches] == ["55:13", "55:16"]
+    assert (
+        r.verdict is Verdict.EXACT
+        and r.ambiguous
+        and [m.ref for m in r.matches] == ["55:13", "55:16"]
+    )
 
 
 def test_too_short_is_not_verified(quran, hadith):
@@ -74,6 +93,12 @@ def test_hadith_fabricated_text_not_found(hadith):
 
 def test_empty_corpus_returns_not_found():
     s = Settings().hadith
-    m = IndexedMatcher(QuoteKind.HADITH, [], normalizer=ArabicNormalizer(),
-                       similarity=WordSimilarity(), windows=SingleRecordWindow(), config=s)
+    m = IndexedMatcher(
+        QuoteKind.HADITH,
+        [],
+        normalizer=ArabicNormalizer(),
+        similarity=WordSimilarity(),
+        windows=SingleRecordWindow(),
+        config=s,
+    )
     assert m.verify("إنما الأعمال بالنيات وإنما لكل امرئ").verdict is Verdict.NOT_FOUND

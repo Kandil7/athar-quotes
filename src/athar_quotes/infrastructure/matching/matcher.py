@@ -1,5 +1,3 @@
-
-
 from collections.abc import Iterable, Sequence
 
 from athar_quotes.config import MatcherConfig
@@ -34,7 +32,9 @@ class IndexedMatcher:
         self._windows = windows
         self._cfg = config
         self._norm = [normalizer.normalize(r.text) for r in self._records]
-        self._alt = [normalizer.normalize(r.alt_text) if r.alt_text else None for r in self._records]
+        self._alt = [
+            normalizer.normalize(r.alt_text) if r.alt_text else None for r in self._records
+        ]
         self._index = InvertedWordIndex([n.split() for n in self._norm], config.max_df_ratio)
 
     @property
@@ -48,7 +48,9 @@ class IndexedMatcher:
             return MatchResult(Verdict.TOO_SHORT)
         exact = self._exact_records(query)
         if exact:
-            matches = tuple(self._match(range(i, i + 1), 1.0) for i in exact[: self._cfg.max_exact_matches])
+            matches = tuple(
+                self._match(range(i, i + 1), 1.0) for i in exact[: self._cfg.max_exact_matches]
+            )
             return MatchResult(Verdict.EXACT, matches, ambiguous=len(exact) > 1)
         return self._fuzzy(query, words)
 
@@ -56,7 +58,8 @@ class IndexedMatcher:
         return [
             i
             for i, norm in enumerate(self._norm)
-            if _contains(norm, query) or (self._alt[i] is not None and _contains(self._alt[i] or "", query))
+            if _contains(norm, query)
+            or (self._alt[i] is not None and _contains(self._alt[i] or "", query))
         ]
 
     def _fuzzy(self, query: str, words: list[str]) -> MatchResult:

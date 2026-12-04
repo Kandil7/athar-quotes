@@ -1,6 +1,5 @@
 """Adapters for the QuranLab datasets on Hugging Face (requires the `hf` extra)."""
 
-
 from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Any
@@ -34,8 +33,9 @@ class HuggingFaceQuranSource:
             alt = {r["verse_key"]: r["text"] for r in _load_dataset(self.repo, self.alt_config)}
         for row in _load_dataset(self.repo, self.text_config):
             key = row["verse_key"]
-            yield ReferenceRecord(ref=key, text=row["text"], group=key.split(":")[0],
-                                  alt_text=alt.get(key))
+            yield ReferenceRecord(
+                ref=key, text=row["text"], group=key.split(":")[0], alt_text=alt.get(key)
+            )
 
 
 @dataclass(frozen=True, slots=True)
@@ -49,6 +49,8 @@ class HuggingFaceHadithSource:
                 yield ReferenceRecord(
                     ref=row["hadith_key"],
                     text=row["text"],
-                    metadata={"grade_summary": row.get("grade_summary"),
-                              "url": row.get("sunnah_url")},
+                    metadata={
+                        "grade_summary": row.get("grade_summary"),
+                        "url": row.get("sunnah_url"),
+                    },
                 )

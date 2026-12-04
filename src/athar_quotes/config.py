@@ -1,6 +1,5 @@
 """Tunable settings shared by all layers (plain immutable data)."""
 
-
 from dataclasses import dataclass
 
 

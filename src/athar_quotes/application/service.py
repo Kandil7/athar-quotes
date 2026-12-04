@@ -1,6 +1,5 @@
 """Use cases: check a whole text, or verify one quotation."""
 
-
 from collections.abc import Mapping
 
 from athar_quotes.domain.errors import UnsupportedKindError

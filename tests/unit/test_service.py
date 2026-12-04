@@ -14,7 +14,10 @@ def test_check_text_end_to_end(service):
 
 
 def test_unknown_kind_tries_quran_then_hadith(service):
-    assert service.verify_quote("إنما الأعمال بالنيات وإنما لكل امرئ ما نوى").source is QuoteKind.HADITH
+    assert (
+        service.verify_quote("إنما الأعمال بالنيات وإنما لكل امرئ ما نوى").source
+        is QuoteKind.HADITH
+    )
 
 
 def test_claimed_kind_is_respected(service):

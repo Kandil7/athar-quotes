@@ -1,6 +1,5 @@
 """Ports: the abstractions the inner layers depend on. Adapters implement them."""
 
-
 from collections.abc import Iterable, Sequence
 from typing import Protocol
 

@@ -1,6 +1,5 @@
 """Command line interface."""
 
-
 import argparse
 import json
 import sys
@@ -24,7 +23,9 @@ def build_parser() -> argparse.ArgumentParser:
     source.add_argument("--file", type=Path, help="UTF-8 file to check (default: stdin)")
     parser.add_argument("--quran-jsonl", type=Path, help="JSONL with ref,text[,alt_text]")
     parser.add_argument("--hadith-jsonl", type=Path, help="JSONL with ref,text[,grade_summary,url]")
-    parser.add_argument("--hf", action="store_true", help="load QuranLab datasets from Hugging Face")
+    parser.add_argument(
+        "--hf", action="store_true", help="load QuranLab datasets from Hugging Face"
+    )
     parser.add_argument("--no-untagged", action="store_true", help="skip untagged Qur'an scanning")
     return parser
 
@@ -70,7 +71,7 @@ def _read_text(args: argparse.Namespace) -> str:
     if args.text is not None:
         return str(args.text)
     if args.file is not None:
-            return str(args.file.read_text(encoding="utf-8"))
+        return str(args.file.read_text(encoding="utf-8"))
     return sys.stdin.read()
 
 

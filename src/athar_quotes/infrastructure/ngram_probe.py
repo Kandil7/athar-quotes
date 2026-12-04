@@ -1,5 +1,3 @@
-
-
 from collections.abc import Iterable, Sequence
 
 from athar_quotes.domain.models import ReferenceRecord
@@ -16,7 +14,7 @@ class NgramSetProbe:
     @classmethod
     def from_records(
         cls, records: Iterable[ReferenceRecord], normalizer: TextNormalizer, n: int
-    ) -> NgramSetProbe:
+    ) -> "NgramSetProbe":
         ngrams: set[tuple[str, ...]] = set()
         for record in records:
             words = normalizer.normalize(record.text).split()

@@ -27,7 +27,9 @@ pip install -e ".[api]"        # FastAPI app
 ```python
 from athar_quotes import build_service
 from athar_quotes.infrastructure.loaders.huggingface import (
-    HuggingFaceHadithSource, HuggingFaceQuranSource)
+    HuggingFaceHadithSource,
+    HuggingFaceQuranSource,
+)
 
 service = build_service(
     quran=HuggingFaceQuranSource().load(),

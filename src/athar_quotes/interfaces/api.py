@@ -1,6 +1,5 @@
 """Optional HTTP API (requires the `api` extra)."""
 
-
 from typing import Any
 
 from athar_quotes.application.service import QuoteVerificationService

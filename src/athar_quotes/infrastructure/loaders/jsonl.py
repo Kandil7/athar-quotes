@@ -1,5 +1,3 @@
-
-
 import json
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -11,7 +9,7 @@ from athar_quotes.domain.models import ReferenceRecord
 
 @dataclass(frozen=True, slots=True)
 class JsonlReferenceSource:
-    """One JSON object per line. `group_separator` derives the group from the ref (e.g. '2:9' -> '2')."""
+    """One JSON object per line; `group_separator` derives the group from the ref."""
 
     path: Path
     ref_field: str = "ref"

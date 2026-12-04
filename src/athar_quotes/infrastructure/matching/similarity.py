@@ -1,5 +1,3 @@
-
-
 import difflib
 from dataclasses import dataclass
 from typing import Protocol
@@ -16,7 +14,7 @@ class SimilarityStrategy(Protocol):
 
 
 class CharSimilarity:
-    """Character-level; tolerant to one-letter errors. Ranks by symmetric ratio (prefers tight windows)."""
+    """Character-level; tolerates one-letter errors. Ranks by symmetric ratio."""
 
     def score(self, query: str, target: str) -> Score:
         matcher = difflib.SequenceMatcher(None, query, target, autojunk=False)

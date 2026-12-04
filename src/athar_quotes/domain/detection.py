@@ -1,6 +1,5 @@
 """Finds quotation spans in free Arabic text using quotes, cue phrases and n-gram probing."""
 
-
 import re
 from collections.abc import Sequence
 
@@ -27,6 +26,11 @@ _QUOTE_PAIRS: tuple[tuple[str, str, QuoteKind | None], ...] = (
 )
 
 
+def _quoted_pattern(opener: str, closer: str, min_chars: int, max_chars: int) -> re.Pattern[str]:
+    body = r"([^" + re.escape(opener + closer) + r"]{" + f"{min_chars},{max_chars}" + r"}?)"
+    return re.compile(re.escape(opener) + body + re.escape(closer))
+
+
 def _overlaps(spans: Sequence[Span], start: int, end: int) -> bool:
     return any(start < s.end and end > s.start for s in spans)
 
@@ -42,10 +46,18 @@ class RegexSpanDetector:
         self._cfg = config or DetectorConfig()
         self._probe = ngram_probe
         self._quoted = [
-            (re.compile(
-                re.escape(o) + r"([^" + re.escape(o + c) + r"]{"
-                + f"{self._cfg.min_quoted_chars},{self._cfg.max_quoted_chars}" + r"}?)" + re.escape(c)
-            ), forced)
+            (
+                re.compile(
+                    re.escape(o)
+                    + r"([^"
+                    + re.escape(o + c)
+                    + r"]{"
+                    + f"{self._cfg.min_quoted_chars},{self._cfg.max_quoted_chars}"
+                    + r"}?)"
+                    + re.escape(c)
+                ),
+                forced,
+            )
             for o, c, forced in _QUOTE_PAIRS
         ]
         self._cues = (
@@ -94,12 +106,12 @@ class RegexSpanDetector:
                 found.append(span)
         return found
 
-    def _find_untagged(
-        self, text: str, existing: Sequence[Span], probe: NgramProbe
-    ) -> list[Span]:
+    def _find_untagged(self, text: str, existing: Sequence[Span], probe: NgramProbe) -> list[Span]:
         n = self._cfg.untagged_ngram
-        tokens = [(m.start(), m.end(), self._normalizer.normalize(m.group()))
-                  for m in re.finditer(r"\S+", text)]
+        tokens = [
+            (m.start(), m.end(), self._normalizer.normalize(m.group()))
+            for m in re.finditer(r"\S+", text)
+        ]
         hit = [False] * len(tokens)
         for i in range(len(tokens) - n + 1):
             words = [t[2] for t in tokens[i : i + n]]

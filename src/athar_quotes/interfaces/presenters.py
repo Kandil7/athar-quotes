@@ -1,6 +1,5 @@
 """Maps domain results to JSON-friendly dicts. Non-matches never expose a 'source'."""
 
-
 from typing import Any
 
 from athar_quotes.domain.models import Match, Verdict, Verification

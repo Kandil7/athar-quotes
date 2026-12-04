@@ -1,4 +1,5 @@
 """athar_quotes: deterministic detection and verification of Qur'an/Hadith quotations."""
+
 from athar_quotes.application.service import QuoteVerificationService
 from athar_quotes.composition import build_service
 from athar_quotes.config import DetectorConfig, MatcherConfig, Settings

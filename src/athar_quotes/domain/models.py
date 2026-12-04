@@ -1,6 +1,5 @@
 """Entities and value objects. Pure Python: no I/O and no third-party imports."""
 
-
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import Enum

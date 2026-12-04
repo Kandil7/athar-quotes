@@ -1,6 +1,5 @@
 """Composition root: the only place that wires concrete adapters together."""
 
-
 from collections.abc import Iterable
 
 from athar_quotes.application.service import QuoteVerificationService
@@ -29,16 +28,24 @@ def build_service(
     probe = None
     if quran_records:
         matchers[QuoteKind.QURAN] = IndexedMatcher(
-            QuoteKind.QURAN, quran_records, normalizer=normalizer, similarity=CharSimilarity(),
-            windows=SameGroupWindow(settings.quran.max_window), config=settings.quran,
+            QuoteKind.QURAN,
+            quran_records,
+            normalizer=normalizer,
+            similarity=CharSimilarity(),
+            windows=SameGroupWindow(settings.quran.max_window),
+            config=settings.quran,
         )
         probe = NgramSetProbe.from_records(
             quran_records, normalizer, settings.detector.untagged_ngram
         )
     if hadith_records:
         matchers[QuoteKind.HADITH] = IndexedMatcher(
-            QuoteKind.HADITH, hadith_records, normalizer=normalizer, similarity=WordSimilarity(),
-            windows=SingleRecordWindow(), config=settings.hadith,
+            QuoteKind.HADITH,
+            hadith_records,
+            normalizer=normalizer,
+            similarity=WordSimilarity(),
+            windows=SingleRecordWindow(),
+            config=settings.hadith,
         )
     detector = RegexSpanDetector(normalizer, settings.detector, probe)
     return QuoteVerificationService(detector, matchers)

@@ -1,4 +1,5 @@
 """Enforces the dependency rule: imports may only point inwards."""
+
 import ast
 from pathlib import Path
 
@@ -13,7 +14,11 @@ FORBIDDEN = {
 
 def _imports(path: Path):
     for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
-        if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("athar_quotes."):
+        if (
+            isinstance(node, ast.ImportFrom)
+            and node.module
+            and node.module.startswith("athar_quotes.")
+        ):
             yield node.module.removeprefix("athar_quotes.")
         elif isinstance(node, ast.Import):
             for alias in node.names:
@@ -35,5 +40,17 @@ def test_domain_has_no_third_party_imports():
     for file in (ROOT / "domain").rglob("*.py"):
         for node in ast.walk(ast.parse(file.read_text(encoding="utf-8"))):
             if isinstance(node, ast.Import | ast.ImportFrom):
-                root = (node.module or "").split(".")[0] if isinstance(node, ast.ImportFrom) else node.names[0].name.split(".")[0]
-                assert root in {"athar_quotes", "__future__", "dataclasses", "enum", "re", "typing", ""}, (file, root)
+                root = (
+                    (node.module or "").split(".")[0]
+                    if isinstance(node, ast.ImportFrom)
+                    else node.names[0].name.split(".")[0]
+                )
+                assert root in {
+                    "athar_quotes",
+                    "__future__",
+                    "dataclasses",
+                    "enum",
+                    "re",
+                    "typing",
+                    "",
+                }, (file, root)

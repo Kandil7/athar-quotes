@@ -1,5 +1,3 @@
-
-
 from collections.abc import Iterator, Sequence
 from typing import Protocol
 
