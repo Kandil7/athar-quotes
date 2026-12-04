@@ -52,14 +52,15 @@ def format_report(report: EvaluationReport, skipped: Counter[str]) -> str:
     lines = [
         f"cases: {report.total}   overall pass rate: {report.pass_rate:.3f}",
         "",
-        f"{'group':38s}{'n':>6}{'pass':>8}{'verdict':>9}{'ref':>7}{'amb':>6}"
+        f"{'group':38s}{'n':>6}{'pass':>8}{'verdict':>9}{'ref':>7}{'refEx':>7}{'amb':>6}"
         f"{'p50ms':>8}{'p95ms':>8}",
     ]
     for name, g in report.groups.items():
         ref = "-" if g.ref_accuracy is None else f"{g.ref_accuracy:.3f}"
+        ref_exact = "-" if g.ref_exact_accuracy is None else f"{g.ref_exact_accuracy:.3f}"
         lines.append(
             f"{name:38s}{g.n:>6}{g.pass_rate:>8.3f}{g.verdict_accuracy:>9.3f}"
-            f"{ref:>7}{g.ambiguous:>6}{g.p50_ms:>8.1f}{g.p95_ms:>8.1f}"
+            f"{ref:>7}{ref_exact:>7}{g.ambiguous:>6}{g.p50_ms:>8.1f}{g.p95_ms:>8.1f}"
         )
     lines += ["", f"{'verdict':14s}{'precision':>10}{'recall':>9}{'support':>9}"]
     for name, prf in report.per_verdict.items():

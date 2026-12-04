@@ -30,6 +30,7 @@ class GroupStats:
     pass_rate: float
     verdict_accuracy: float
     ref_accuracy: float | None
+    ref_exact_accuracy: float | None
     ambiguous: int
     p50_ms: float
     p95_ms: float
@@ -75,7 +76,8 @@ def expand_equivalent_refs(
     """Widen expected refs to every record whose normalised text is identical.
 
     Repeated refrains and duplicated matns are indistinguishable by text, so any
-    of their refs is an acceptable answer.
+    of their refs is an acceptable answer. The original expected ref is preserved
+    as `exact_refs` so reports can measure ref_exact and matn_identified separately.
     """
     text_of = {record.ref: normalizer.normalize(record.text) for record in records}
     refs_of: dict[str, set[str]] = defaultdict(set)
@@ -88,7 +90,8 @@ def expand_equivalent_refs(
             record_text = text_of.get(ref)
             if record_text is not None:
                 refs |= refs_of[record_text]
-        expanded.append(replace(case, expected_refs=frozenset(refs)))
+        exact = case.exact_refs or case.expected_refs
+        expanded.append(replace(case, expected_refs=frozenset(refs), exact_refs=exact))
     return expanded
 
 
@@ -171,11 +174,15 @@ def _group_stats(items: Sequence[CaseOutcome]) -> GroupStats:
     ref_accuracy = (
         _rate(sum(bool(o.ref_ok) for o in with_refs), len(with_refs)) if with_refs else None
     )
+    ref_exact_accuracy = (
+        _rate(sum(bool(o.ref_exact_ok) for o in with_refs), len(with_refs)) if with_refs else None
+    )
     return GroupStats(
         n=len(items),
         pass_rate=_rate(sum(o.passed for o in items), len(items)),
         verdict_accuracy=_rate(sum(o.verdict_ok for o in items), len(items)),
         ref_accuracy=ref_accuracy,
+        ref_exact_accuracy=ref_exact_accuracy,
         ambiguous=sum(o.ambiguous for o in items),
         p50_ms=_percentile(latencies, 50),
         p95_ms=_percentile(latencies, 95),

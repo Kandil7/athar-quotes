@@ -1,4 +1,4 @@
-from dataclasses import replace
+﻿from dataclasses import replace
 
 import pytest
 
@@ -58,12 +58,12 @@ def test_graph_rows_are_mapped_and_unrelated_categories_skipped():
     quran_row = {
         "eval_id": "q_exact_1:1",
         "category": "exact_quote_check",
-        "expected_behavior": '{"required_quote": "بسم الله", "allowed_keys": ["1:1"]}',
+        "expected_behavior": '{"required_quote": "Ø¨Ø³Ù… Ø§Ù„Ù„Ù‡", "allowed_keys": ["1:1"]}',
     }
     hadith_row = {
         "eval_id": "hold_h_nasai:18",
         "category": "source_holdout",
-        "context": '[{"key": "nasai:18", "text": "نص الحديث"}]',
+        "context": '[{"key": "nasai:18", "text": "Ù†Øµ Ø§Ù„Ø­Ø¯ÙŠØ«"}]',
         "expected_behavior": '{"allowed_keys": ["nasai:18"]}',
     }
     llm_row = {"eval_id": "x", "category": "fake_hadith_reference", "expected_behavior": "{}"}
@@ -81,14 +81,14 @@ def test_source_holdout_routes_by_dataset_column():
         "eval_id": "hold_q_19:1",
         "dataset": "quran",
         "category": "source_holdout",
-        "context": '[{"key": "19:1", "text": "كهيعص"}]',
+        "context": '[{"key": "19:1", "text": "ÙƒÙ‡ÙŠØ¹Øµ"}]',
         "expected_behavior": '{"allowed_keys": ["19:1"]}',
     }
     hadith_row = {
         "eval_id": "hold_h_nasai:18",
         "dataset": "hadith",
         "category": "source_holdout",
-        "context": '[{"key": "nasai:18", "text": "نص الحديث"}]',
+        "context": '[{"key": "nasai:18", "text": "Ù†Øµ Ø§Ù„Ø­Ø¯ÙŠØ«"}]',
         "expected_behavior": '{"allowed_keys": ["nasai:18"]}',
     }
     cases, _ = cases_from_rows([quran_row, hadith_row])
@@ -102,13 +102,13 @@ def test_source_holdout_falls_back_to_numeric_keys_without_dataset():
     verse_row = {
         "eval_id": "hold_19:1",
         "category": "source_holdout",
-        "context": '[{"key": "19:1", "text": "كهيعص"}]',
+        "context": '[{"key": "19:1", "text": "ÙƒÙ‡ÙŠØ¹Øµ"}]',
         "expected_behavior": '{"allowed_keys": ["19:1"]}',
     }
     named_row = {
         "eval_id": "hold_nasai:18",
         "category": "source_holdout",
-        "context": '[{"key": "nasai:18", "text": "نص الحديث"}]',
+        "context": '[{"key": "nasai:18", "text": "Ù†Øµ Ø§Ù„Ø­Ø¯ÙŠØ«"}]',
         "expected_behavior": '{"allowed_keys": ["nasai:18"]}',
     }
     assert case_from_row(verse_row).kind is QuoteKind.QURAN
@@ -126,7 +126,7 @@ def test_equivalent_refs_expand_to_identical_normalized_text():
     )
     [expanded] = expand_equivalent_refs([case], records, ArabicNormalizer())
     assert expanded.expected_refs == frozenset({"26:144", "77:49"})
-
+    assert expanded.exact_refs == frozenset({"26:144"})
 
 def test_equivalent_refs_leave_unknown_refs_untouched():
     case = EvalCase("c", "g", "x", QuoteKind.QURAN, Verdict.EXACT, frozenset({"9:9"}))
@@ -147,7 +147,7 @@ def test_sub_minimum_quotes_expect_too_short_by_default():
 
 def test_sub_minimum_quotes_keep_expectation_when_short_matching_enabled():
     settings = replace(Settings(), quran=replace(Settings().quran, allow_short_whole_record=True))
-    short = EvalCase("s", "g", "يس", QuoteKind.QURAN, Verdict.EXACT, frozenset({"36:1"}))
+    short = EvalCase("s", "g", "ÙŠØ³", QuoteKind.QURAN, Verdict.EXACT, frozenset({"36:1"}))
     [adjusted] = expect_too_short_below_min_words([short], settings, ArabicNormalizer())
     assert adjusted.expected_verdict is Verdict.EXACT
 
@@ -196,3 +196,29 @@ def test_exact_fragments_are_recovered_by_the_real_service(service, quran_record
     ]
     report = summarise(run_cases(service, cases))
     assert report.groups["synthetic/hadith_fragment"].pass_rate == pytest.approx(1.0)
+
+def test_expand_equivalent_refs_preserves_exact_ref():
+    records = [
+        ReferenceRecord("26:144", "فما تنقمون"),
+        ReferenceRecord("77:49", "فما تنقمون"),
+    ]
+    case = EvalCase("c", "g", "فما تنقمون", QuoteKind.QURAN, Verdict.EXACT, frozenset({"26:144"}))
+    [expanded] = expand_equivalent_refs([case], records, ArabicNormalizer())
+    assert expanded.expected_refs == frozenset({"26:144", "77:49"})
+    assert expanded.exact_refs == frozenset({"26:144"})
+
+
+def test_ref_exact_and_matn_identified_are_separate():
+    case = EvalCase(
+        "c",
+        "g",
+        "x",
+        QuoteKind.QURAN,
+        Verdict.EXACT,
+        expected_refs=frozenset({"26:144", "77:49"}),
+        exact_refs=frozenset({"26:144"}),
+    )
+    outcome = CaseOutcome(case, Verdict.EXACT, frozenset({"77:49"}), False, 1.0)
+    assert outcome.ref_ok is True
+    assert outcome.ref_exact_ok is False
+    assert outcome.passed is True

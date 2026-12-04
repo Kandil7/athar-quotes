@@ -15,6 +15,8 @@ class EvalCase:
     kind: QuoteKind
     expected_verdict: Verdict
     expected_refs: frozenset[str] = frozenset()
+    # Original reference(s) before equivalent-matn expansion. When empty, same as expected_refs.
+    exact_refs: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True, slots=True)
@@ -31,10 +33,18 @@ class CaseOutcome:
 
     @property
     def ref_ok(self) -> bool | None:
-        """None when the case carries no reference expectation."""
+        """Matn-identified: any equivalent reference counts (None when no ref expected)."""
         if not self.case.expected_refs:
             return None
         return bool(self.refs & self.case.expected_refs)
+
+    @property
+    def ref_exact_ok(self) -> bool | None:
+        """Exact reference only (no equivalent-matn credit). None when no ref expected."""
+        expected = self.case.exact_refs or self.case.expected_refs
+        if not expected:
+            return None
+        return bool(self.refs & expected)
 
     @property
     def passed(self) -> bool:
