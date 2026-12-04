@@ -48,6 +48,7 @@ def test_domain_has_no_third_party_imports():
                 assert root in {
                     "athar_quotes",
                     "__future__",
+                    "collections",
                     "dataclasses",
                     "enum",
                     "re",

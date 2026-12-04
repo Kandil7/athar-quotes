@@ -46,18 +46,7 @@ class RegexSpanDetector:
         self._cfg = config or DetectorConfig()
         self._probe = ngram_probe
         self._quoted = [
-            (
-                re.compile(
-                    re.escape(o)
-                    + r"([^"
-                    + re.escape(o + c)
-                    + r"]{"
-                    + f"{self._cfg.min_quoted_chars},{self._cfg.max_quoted_chars}"
-                    + r"}?)"
-                    + re.escape(c)
-                ),
-                forced,
-            )
+            (_quoted_pattern(o, c, self._cfg.min_quoted_chars, self._cfg.max_quoted_chars), forced)
             for o, c, forced in _QUOTE_PAIRS
         ]
         self._cues = (

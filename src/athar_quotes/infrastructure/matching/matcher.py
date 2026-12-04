@@ -48,19 +48,18 @@ class IndexedMatcher:
             return MatchResult(Verdict.TOO_SHORT)
         exact = self._exact_records(query)
         if exact:
-            matches = tuple(
-                self._match(range(i, i + 1), 1.0) for i in exact[: self._cfg.max_exact_matches]
-            )
+            hits = exact[: self._cfg.max_exact_matches]
+            matches = tuple(self._match(range(i, i + 1), 1.0) for i in hits)
             return MatchResult(Verdict.EXACT, matches, ambiguous=len(exact) > 1)
         return self._fuzzy(query, words)
 
     def _exact_records(self, query: str) -> list[int]:
-        return [
-            i
-            for i, norm in enumerate(self._norm)
-            if _contains(norm, query)
-            or (self._alt[i] is not None and _contains(self._alt[i] or "", query))
-        ]
+        found: list[int] = []
+        for i, norm in enumerate(self._norm):
+            alt = self._alt[i]
+            if _contains(norm, query) or (alt is not None and _contains(alt, query)):
+                found.append(i)
+        return found
 
     def _fuzzy(self, query: str, words: list[str]) -> MatchResult:
         scored: list[tuple[Score, range]] = []
