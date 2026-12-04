@@ -4,7 +4,11 @@ from athar_quotes.config import MatcherConfig
 from athar_quotes.domain.models import Match, MatchResult, QuoteKind, ReferenceRecord, Verdict
 from athar_quotes.domain.ports import TextNormalizer
 from athar_quotes.infrastructure.matching.index import InvertedWordIndex
-from athar_quotes.infrastructure.matching.similarity import Score, SimilarityStrategy
+from athar_quotes.infrastructure.matching.similarity import (
+    Score,
+    SimilarityStrategy,
+    WeightedWordSimilarity,
+)
 from athar_quotes.infrastructure.matching.windows import WindowPolicy
 
 
@@ -41,17 +45,38 @@ class IndexedMatcher:
     def kind(self) -> QuoteKind:
         return self._kind
 
+    def enable_weighted_coverage(self) -> None:
+        """Score fuzzy matches by IDF-weighted coverage over this corpus.
+
+        Rare words then dominate the score, so a quote made of common words no
+        longer clears the NEAR threshold on shared phrasing alone.
+        """
+        self._similarity = WeightedWordSimilarity.from_document_frequencies(
+            self._index.document_frequencies(), self._index.size
+        )
+
     def verify(self, text: str) -> MatchResult:
         query = self._normalizer.normalize(text)
         words = query.split()
         if len(words) < self._cfg.min_words:
-            return MatchResult(Verdict.TOO_SHORT)
+            return self._short_whole_record(query)
         exact = self._exact_records(query)
         if exact:
             hits = exact[: self._cfg.max_exact_matches]
             matches = tuple(self._match(range(i, i + 1), 1.0) for i in hits)
             return MatchResult(Verdict.EXACT, matches, ambiguous=len(exact) > 1)
         return self._fuzzy(query, words)
+
+    def _short_whole_record(self, query: str) -> MatchResult:
+        if not (self._cfg.allow_short_whole_record and query):
+            return MatchResult(Verdict.TOO_SHORT)
+        whole = [i for i, norm in enumerate(self._norm) if norm == query or self._alt[i] == query]
+        if not whole:
+            return MatchResult(Verdict.TOO_SHORT)
+        matches = tuple(
+            self._match(range(i, i + 1), 1.0) for i in whole[: self._cfg.max_exact_matches]
+        )
+        return MatchResult(Verdict.EXACT, matches, ambiguous=len(whole) > 1)
 
     def _exact_records(self, query: str) -> list[int]:
         found: list[int] = []

@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import pytest
 
 from athar_quotes.config import Settings
@@ -75,6 +77,37 @@ def test_too_short_is_not_verified(quran, hadith):
     assert hadith.verify("إنما الأعمال بالنيات").verdict is Verdict.TOO_SHORT
 
 
+def test_short_whole_record_is_too_short_when_disabled(quran):
+    assert quran.verify("الرحمن الرحيم").verdict is Verdict.TOO_SHORT
+
+
+def test_short_whole_record_matches_when_enabled(quran_records):
+    config = replace(Settings().quran, allow_short_whole_record=True)
+    matcher = IndexedMatcher(
+        QuoteKind.QURAN,
+        quran_records,
+        normalizer=ArabicNormalizer(),
+        similarity=CharSimilarity(),
+        windows=SameGroupWindow(config.max_window),
+        config=config,
+    )
+    result = matcher.verify("الرحمن الرحيم")
+    assert result.verdict is Verdict.EXACT and [m.ref for m in result.matches] == ["1:3"]
+
+
+def test_short_non_whole_text_stays_too_short_when_enabled(quran_records):
+    config = replace(Settings().quran, allow_short_whole_record=True)
+    matcher = IndexedMatcher(
+        QuoteKind.QURAN,
+        quran_records,
+        normalizer=ArabicNormalizer(),
+        similarity=CharSimilarity(),
+        windows=SameGroupWindow(config.max_window),
+        config=config,
+    )
+    assert matcher.verify("مالك يوم").verdict is Verdict.TOO_SHORT
+
+
 def test_hadith_exact_returns_metadata(hadith):
     r = hadith.verify("إنما الأعمال بالنيات وإنما لكل امرئ ما نوى")
     assert r.verdict is Verdict.EXACT and r.matches[0].ref == "bukhari:1"
@@ -102,3 +135,38 @@ def test_empty_corpus_returns_not_found():
         config=s,
     )
     assert m.verify("إنما الأعمال بالنيات وإنما لكل امرئ").verdict is Verdict.NOT_FOUND
+
+
+def _common_phrasing_records() -> list:
+    from athar_quotes.domain.models import ReferenceRecord
+
+    text = "قال رسول الله عن فلان بن فلان"
+    return [ReferenceRecord(ref=f"t:{i}", text=text) for i in range(40)]
+
+
+def _matcher(records) -> IndexedMatcher:
+    s = Settings().hadith
+    return IndexedMatcher(
+        QuoteKind.HADITH,
+        records,
+        normalizer=ArabicNormalizer(),
+        similarity=WordSimilarity(),
+        windows=SingleRecordWindow(),
+        config=s,
+    )
+
+
+def test_weighted_coverage_rejects_common_phrasing_with_one_rare_miss():
+    text = "قال رسول الله عن زبرجدية"
+    plain = _matcher(_common_phrasing_records())
+    weighted = _matcher(_common_phrasing_records())
+    weighted.enable_weighted_coverage()
+    assert plain.verify(text).verdict is Verdict.NEAR
+    assert weighted.verify(text).verdict is Verdict.NOT_FOUND
+
+
+def test_weighted_coverage_does_not_change_exact_matches(hadith_records):
+    matcher = _matcher(hadith_records)
+    matcher.enable_weighted_coverage()
+    r = matcher.verify("إنما الأعمال بالنيات وإنما لكل امرئ ما نوى")
+    assert r.verdict is Verdict.EXACT and r.matches[0].ref == "bukhari:1"

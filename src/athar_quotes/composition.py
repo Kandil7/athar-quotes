@@ -39,7 +39,7 @@ def build_service(
             quran_records, normalizer, settings.detector.untagged_ngram
         )
     if hadith_records:
-        matchers[QuoteKind.HADITH] = IndexedMatcher(
+        hadith_matcher = IndexedMatcher(
             QuoteKind.HADITH,
             hadith_records,
             normalizer=normalizer,
@@ -47,5 +47,7 @@ def build_service(
             windows=SingleRecordWindow(),
             config=settings.hadith,
         )
+        hadith_matcher.enable_weighted_coverage()
+        matchers[QuoteKind.HADITH] = hadith_matcher
     detector = RegexSpanDetector(normalizer, settings.detector, probe)
     return QuoteVerificationService(detector, matchers)

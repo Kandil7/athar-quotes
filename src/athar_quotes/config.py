@@ -12,6 +12,7 @@ class MatcherConfig:
     max_window: int = 1
     max_results: int = 1
     max_exact_matches: int = 5
+    allow_short_whole_record: bool = False
 
 
 @dataclass(frozen=True, slots=True)

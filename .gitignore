@@ -7,3 +7,10 @@ __pycache__/
 dist/
 *.egg-info/
 data/
+docs/PROJECT-CHECKPOINT.auto.md
+.opencode/
+report.json
+eval_failures.json
+eval_analysis.txt
+report-seed11.json
+*.json

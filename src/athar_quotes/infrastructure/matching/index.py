@@ -10,7 +10,17 @@ class InvertedWordIndex:
         for doc_id, words in enumerate(documents):
             for word in set(words):
                 self._postings[word].add(doc_id)
-        self._cap = max(50, int(len(documents) * max_df_ratio))
+        self._size = len(documents)
+        self._cap = max(50, int(self._size * max_df_ratio))
+
+    @property
+    def size(self) -> int:
+        """Number of indexed documents."""
+        return self._size
+
+    def document_frequencies(self) -> dict[str, int]:
+        """Word -> number of documents containing it (used to weight rarity)."""
+        return {word: len(docs) for word, docs in self._postings.items()}
 
     def candidates(self, words: Iterable[str], limit: int) -> list[int]:
         votes: Counter[int] = Counter()
@@ -18,4 +28,6 @@ class InvertedWordIndex:
             postings = self._postings.get(word)
             if postings and len(postings) <= self._cap:
                 votes.update(postings)
-        return [doc_id for doc_id, _ in votes.most_common(limit)]
+        # Break ties by document id so results do not depend on set iteration order.
+        ranked = sorted(votes.items(), key=lambda item: (-item[1], item[0]))
+        return [doc_id for doc_id, _ in ranked[:limit]]

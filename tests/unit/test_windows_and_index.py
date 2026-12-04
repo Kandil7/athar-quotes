@@ -22,3 +22,14 @@ def test_inverted_index_votes_and_df_cap():
     index = InvertedWordIndex(docs, max_df_ratio=0.01)
     assert index.candidates(["b", "c"], limit=2)[0] == 2
     assert index.candidates(["common"], limit=5) == []
+
+
+def test_inverted_index_breaks_ties_by_document_order():
+    index = InvertedWordIndex([["a"], ["a"], ["b"]], max_df_ratio=1.0)
+    assert index.candidates(["a"], limit=2) == [0, 1]
+
+
+def test_inverted_index_exposes_size_and_document_frequencies():
+    index = InvertedWordIndex([["a", "b"], ["a"], ["c"]], max_df_ratio=1.0)
+    assert index.size == 3
+    assert index.document_frequencies() == {"a": 2, "b": 1, "c": 1}
