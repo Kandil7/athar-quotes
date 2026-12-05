@@ -73,6 +73,14 @@ Valid controls (ahmad+fabricated): 399/400 and 398/400.
 
 Lookup contract: RECORDED only when raw_grade is non-empty and not an ungraded token; else NO_GRADE_RECORDED. Never expose normalized_grade/grade_confidence as verdict.
 
+## 8) Detector freeze / v2 calibration artifact
+
+- Detector freeze: `detector-freeze-2026-12-05` (commit `11c0c1b`).
+- v2 blind sheet (calibration only): `docs/eval/llm_eval_run/labeling_sheet_v2.csv` (90 rows, sha256_16 `34c49ff30c0e7ffb`).
+- Workbook: `docs/eval/llm_eval_run/labeling_workbook_v2.xlsx` built from that sheet.
+- Sealed verifier outputs are local-only (gitignored) and must not be opened before human labeling.
+- Jais draft labels may exist as assist only (`labeling_sheet_v2_draft_jais.csv`); they are not human labels and not eval results.
+
 ## 8) Not supported yet
 
 - Real LLM-output quotation performance (human labeling required).
