@@ -26,8 +26,12 @@ class GradeLookupResult:
     records: tuple[GradeRecord, ...] = ()
 
 
+_NO_GRADE_TOKENS = {"", "ungraded", "no_grade", "no grade", "none", "null"}
+
+
 def _has_content(value: str | None) -> bool:
-    return bool(str(value or "").strip())
+    text = str(value or "").strip()
+    return text.lower() not in _NO_GRADE_TOKENS
 
 
 def lookup_grade(
