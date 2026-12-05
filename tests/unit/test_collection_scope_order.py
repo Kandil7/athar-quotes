@@ -1,12 +1,16 @@
 from athar_quotes.composition import build_service
-from athar_quotes.domain.models import CitationStatus, QuoteKind, ReferenceRecord
+from athar_quotes.domain.models import CitationStatus, ReferenceRecord
 
 
 def test_collection_scope_order_is_deterministic():
     # repeated calls return same result; actual_refs are sorted.
     records = [
-        ReferenceRecord("bukhari:2", "كلام متطابق تماما في هذا النص الطويل للاختبار والتحقق", group="bukhari"),
-        ReferenceRecord("bukhari:1", "كلام متطابق تماما في هذا النص الطويل للاختبار والتحقق", group="bukhari"),
+        ReferenceRecord(
+            "bukhari:2", "كلام متطابق تماما في هذا النص الطويل للاختبار والتحقق", group="bukhari"
+        ),
+        ReferenceRecord(
+            "bukhari:1", "كلام متطابق تماما في هذا النص الطويل للاختبار والتحقق", group="bukhari"
+        ),
     ]
     s = build_service(hadith=records)
     r1 = s.verify_citation("كلام متطابق تماما في هذا النص الطويل للاختبار والتحقق", "bukhari")
