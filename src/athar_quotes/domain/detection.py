@@ -12,8 +12,12 @@ _QURAN_CUE = (
     r"|(?:في|من)\s+(?:القرآن|كتاب\s+الله)|قوله\s+تعالى|الآية|الاية)"
 )
 _HADITH_CUE = (
-    r"(?:قال\s+(?:رسول\s+الله|النبي)(?:\s*(?:ﷺ|صلى\s+الله\s+عليه\s+و?سلم))?"
-    r"|عن\s+(?:رسول\s+الله|النبي)(?:\s*ﷺ)?|في\s+الحديث|الحديث\s+الشريف|حديث\s+شريف)"
+    r"(?:(?:قال|يقول|روى|ذكر)\s+(?:رسول\s+الله|النبي)(?:\s*(?:ﷺ|صلى\s+الله\s+عليه\s+و?سلم))?"
+    r"|(?:أن\s+)?(?:رسول\s+الله|النبي)(?:\s*(?:ﷺ|صلى\s+الله\s+عليه\s+و?سلم))?\s+(?:قال|يقول|روى|ذكر)"
+    r"|(?:قال|يقول)\s+(?:ﷺ|صلى\s+الله\s+عليه\s+و?سلم)"
+    r"|(?:ﷺ|صلى\s+الله\s+عليه\s+و?سلم)\s+(?:قال|يقول)"
+    r"|عن\s+(?:رسول\s+الله|النبي)(?:\s*ﷺ)?|في\s+الحديث|الحديث\s+الشريف|حديث\s+شريف"
+    r"|أخرج(?:ه)?\s+(?:البخاري|مسلم|الترمذي|أبو داود|النسائي|ابن ماجه|أحمد|مالك|الدارمي))"
 )
 _CUE_TAIL = r"\s*[:：،,\-–]?\s*"
 _SENTENCE_END = re.compile(r"[.؟!\n]")
@@ -74,9 +78,25 @@ class RegexSpanDetector:
             for m in pattern.finditer(text):
                 if _overlaps(spans, m.start(1), m.end(1)):
                     continue
+                body = m.group(1)
+                # reject prose/noise captures (unbalanced quotes, markdown, short tokens)
+                if "\n" in body or "**" in body:
+                    continue
+                # straight-quote mispairing can capture prose between two quoted tokens
+                if body.rstrip().endswith((":", "：")):
+                    continue
+                if '"' in body or "“" in body or "”" in body:
+                    continue
+                norm_words = self._normalizer.normalize(body).split()
                 context = text[max(0, m.start() - self._cfg.context_chars) : m.start()]
                 kind = forced or self._kind_from_context(context)
-                spans.append(Span(m.start(1), m.end(1), m.group(1), kind, DetectionMethod.QUOTED))
+                # <=2 words are almost always prose tokens; 3 words are borderline.
+                # Keep 3-word spans only when strongly cued/bracketed or Quran-forced.
+                if len(norm_words) < 3:
+                    continue
+                if len(norm_words) == 3 and forced is None and kind is QuoteKind.UNKNOWN:
+                    continue
+                spans.append(Span(m.start(1), m.end(1), body, kind, DetectionMethod.QUOTED))
         return spans
 
     def _find_cued(self, text: str, existing: Sequence[Span]) -> list[Span]:
@@ -88,7 +108,28 @@ class RegexSpanDetector:
                 tail = text[start : start + self._cfg.max_cue_chars]
                 stop = _SENTENCE_END.search(tail)
                 end = start + (stop.start() if stop else len(tail))
+                body = text[start:end].strip()
                 if end - start < self._cfg.min_cue_chars or _overlaps(taken, start, end):
+                    continue
+                if "\n" in body or "**" in body:
+                    continue
+                norm_words = self._normalizer.normalize(body).split()
+                if len(norm_words) < 4:
+                    continue
+                # skip intro tails that end with a colon (the quote comes after)
+                if body.endswith(":") or body.endswith("："):
+                    continue
+                # skip reference-only intro/header like "في سورة الأعراف:" / "سورة البقرة الآية 255"
+                if re.fullmatch(r"[\s:،\-\d\(\)\[\]]*(?:سورة\s+\S+)?[\s:،\-\d\(\)\[\]]*", body):
+                    continue
+                ref_header = bool(re.search(r"\b(?:سورة|الآية|الاية|آية|رقم|حديث\s+رقم)\b", body))
+                has_brackets = bool(re.search(r"[\uFD3F\uFD3E\{\}«»]", body))
+                ref_like = (
+                    re.search(r"^\s*(?:في\s+)?(?:سورة|الآية|الاية|آية|رقم)\b", body)
+                    or re.search(r"\bالآية\s*\(?\d", body)
+                    or body.rstrip().endswith(":")
+                )
+                if ref_header and len(norm_words) <= 10 and not has_brackets and ref_like:
                     continue
                 span = Span(start, end, text[start:end], kind, DetectionMethod.CUE)
                 taken.append(span)

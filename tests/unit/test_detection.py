@@ -58,3 +58,58 @@ def test_spans_do_not_overlap_and_are_sorted(detector):
     spans = detector.detect(text)
     assert all(a.end <= b.start for a, b in zip(spans, spans[1:], strict=False))
     assert len(spans) == 2
+
+
+def test_hadith_cue_an_nabi_form(detector):
+    text = 'ذكر أن النبي ﷺ قال: "من كان يؤمن بالله واليوم الآخر فليقل خيرا أو ليصمت"'
+    spans = detector.detect(text, scan_untagged=False)
+    assert len(spans) == 1
+    assert spans[0].claimed_kind is QuoteKind.HADITH
+    assert spans[0].method is DetectionMethod.QUOTED
+
+
+def test_hadith_cue_akhrajahu(detector):
+    text = 'أخرجه البخاري: "إنما الأعمال بالنيات وإنما لكل امرئ ما نوى"'
+    spans = detector.detect(text, scan_untagged=False)
+    assert len(spans) == 1
+    assert spans[0].claimed_kind is QuoteKind.HADITH
+
+
+def test_reference_header_cue_tail_not_detected(detector):
+    # cue introduces a reference header, not the verse text
+    text = "قال الله تعالى في سورة الأعراف:"
+    spans = detector.detect(text, scan_untagged=False)
+    assert spans == []
+
+
+def test_short_quoted_prose_not_detected(detector):
+    assert detector.detect('هذا "الحاسوب" جيد', scan_untagged=False) == []
+    assert detector.detect('قال "كلمة واحدة"', scan_untagged=False) == []
+
+
+def test_three_word_unknown_quote_not_detected(detector):
+    # 3 words but no cue/brackets -> likely prose token
+    assert detector.detect('قال "واحد اثنان ثلاثة" هنا', scan_untagged=False) == []
+
+
+def test_three_word_cued_quran_kept(detector):
+    text = 'قال الله تعالى: "إنا أعطيناك الكوثر"'
+    spans = detector.detect(text, scan_untagged=False)
+    assert len(spans) == 1
+    assert spans[0].claimed_kind is QuoteKind.QURAN
+    assert len(spans[0].text.split()) == 3
+
+
+def test_multiline_or_markdown_quote_rejected(detector):
+    text = 'قال "سطر أول\nسطر ثاني"'
+    assert detector.detect(text, scan_untagged=False) == []
+    text2 = 'قال "**نص غامق** داخل اقتباس طويل هنا"'
+    assert detector.detect(text2, scan_untagged=False) == []
+
+
+def test_straight_quote_mispairing_does_not_capture_intro(detector):
+    text = 'روى الإمام مسلم في "صحيحه" عن أبي هريرة رضي الله عنه أن النبي ﷺ قال: "الراحمون يرحمهم الرحمن ارحموا من في الأرض يرحمكم من في السماء"'
+    spans = detector.detect(text, scan_untagged=False)
+    # should not capture the isnad intro between two quoted tokens
+    assert all("عن أبي هريرة" not in s.text for s in spans)
+    assert all(not s.text.rstrip().endswith(":") for s in spans)
