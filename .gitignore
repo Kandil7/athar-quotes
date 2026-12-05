@@ -16,3 +16,6 @@ report-seed11.json
 *.json
 *.txt
 _tmp.py
+
+# Eval sealed verdicts (do not commit before labeling is complete)
+/docs/eval/llm_eval_run/verifier_sealed*.jsonl
