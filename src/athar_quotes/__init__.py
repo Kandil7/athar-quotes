@@ -4,6 +4,8 @@ from athar_quotes.application.service import QuoteVerificationService
 from athar_quotes.composition import build_service
 from athar_quotes.config import DetectorConfig, MatcherConfig, Settings
 from athar_quotes.domain.models import (
+    CitationResult,
+    CitationStatus,
     DetectionMethod,
     Match,
     MatchResult,
@@ -17,6 +19,8 @@ from athar_quotes.domain.models import (
 __version__ = "0.1.0"
 
 __all__ = [
+    "CitationResult",
+    "CitationStatus",
     "DetectionMethod",
     "DetectorConfig",
     "Match",

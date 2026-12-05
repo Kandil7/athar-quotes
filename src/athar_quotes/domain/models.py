@@ -18,6 +18,15 @@ class Verdict(str, Enum):
     TOO_SHORT = "TOO_SHORT"
 
 
+class CitationStatus(str, Enum):
+    CONFIRMED_EXACT = "CONFIRMED_EXACT"
+    CONFIRMED_NEAR = "CONFIRMED_NEAR"
+    WRONG_REF = "WRONG_REF"
+    NOT_FOUND = "NOT_FOUND"
+    INVALID_REFERENCE = "INVALID_REFERENCE"
+    TOO_SHORT = "TOO_SHORT"
+
+
 class DetectionMethod(str, Enum):
     QUOTED = "quoted"
     CUE = "cue"
@@ -71,3 +80,12 @@ class Verification:
     @property
     def verdict(self) -> Verdict:
         return self.result.verdict
+
+
+@dataclass(frozen=True, slots=True)
+class CitationResult:
+    status: CitationStatus
+    claimed_ref: str
+    actual_refs: tuple[str, ...] = ()
+    shown_refs: tuple[str, ...] = ()
+    score: float | None = None

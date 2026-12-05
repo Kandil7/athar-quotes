@@ -71,5 +71,9 @@ class WeightedWordSimilarity:
         coverage = matched / total if total else 0.0
         return Score(coverage, coverage)
 
+    def weight(self, word: str) -> float:
+        """Public weight for upper-bound pruning (IDF-style rarity weight)."""
+        return self._weights.get(word, self._default)
+
     def _weight(self, word: str) -> float:
         return self._weights.get(word, self._default)

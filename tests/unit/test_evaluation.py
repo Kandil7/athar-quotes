@@ -1,4 +1,4 @@
-﻿from dataclasses import replace
+from dataclasses import replace
 
 import pytest
 
@@ -128,6 +128,7 @@ def test_equivalent_refs_expand_to_identical_normalized_text():
     assert expanded.expected_refs == frozenset({"26:144", "77:49"})
     assert expanded.exact_refs == frozenset({"26:144"})
 
+
 def test_equivalent_refs_leave_unknown_refs_untouched():
     case = EvalCase("c", "g", "x", QuoteKind.QURAN, Verdict.EXACT, frozenset({"9:9"}))
     [expanded] = expand_equivalent_refs([case], [], ArabicNormalizer())
@@ -196,6 +197,7 @@ def test_exact_fragments_are_recovered_by_the_real_service(service, quran_record
     ]
     report = summarise(run_cases(service, cases))
     assert report.groups["synthetic/hadith_fragment"].pass_rate == pytest.approx(1.0)
+
 
 def test_expand_equivalent_refs_preserves_exact_ref():
     records = [

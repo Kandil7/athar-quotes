@@ -31,3 +31,7 @@ class InvertedWordIndex:
         # Break ties by document id so results do not depend on set iteration order.
         ranked = sorted(votes.items(), key=lambda item: (-item[1], item[0]))
         return [doc_id for doc_id, _ in ranked[:limit]]
+
+    def postings(self, word: str) -> set[int]:
+        """Uncapped postings for a word (used for provably-lossless scope pruning)."""
+        return self._postings.get(word, set())
