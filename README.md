@@ -87,7 +87,7 @@ for item in items:
 Detects spans in free text and verifies each span.
 
 - `scan_untagged=True`: also probes for untagged Quran-like phrases (treat as possible).
-- Returns: `list[VerificationItem]`.
+- Returns: `list[Verification]`.
 
 ### `verify_quote(text, kind=None, prefer_refs=None)`
 
