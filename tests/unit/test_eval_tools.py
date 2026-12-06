@@ -41,10 +41,24 @@ def test_score_eval_refuses_under_95_percent(tmp_path, monkeypatch, capsys):
         w = csv.DictWriter(f, fieldnames=["row_id", "text_label", "ref_label"])
         w.writeheader()
         for i in range(100):
-            w.writerow({"row_id": f"r{i}", "text_label": "CORRECT_VERBATIM" if i < 94 else "", "ref_label": ""})
+            w.writerow(
+                {
+                    "row_id": f"r{i}",
+                    "text_label": "CORRECT_VERBATIM" if i < 94 else "",
+                    "ref_label": "",
+                }
+            )
     sealed = tmp_path / "sealed.jsonl"
-    sealed.write_text("".join(json.dumps({"row_id": f"r{i}", "verdict": "EXACT", "candidate_ref_status": None}) + "\n" for i in range(100)), encoding="utf-8")
-    monkeypatch.setattr(sys, "argv", ["score_eval.py", "--labels", str(labels), "--sealed", str(sealed)])
+    sealed.write_text(
+        "".join(
+            json.dumps({"row_id": f"r{i}", "verdict": "EXACT", "candidate_ref_status": None}) + "\n"
+            for i in range(100)
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        sys, "argv", ["score_eval.py", "--labels", str(labels), "--sealed", str(sealed)]
+    )
     with pytest.raises(SystemExit) as e:
         score.main()
     assert "refusing to score" in str(e.value)
@@ -57,10 +71,32 @@ def test_score_eval_runs_at_95_percent(tmp_path, monkeypatch, capsys):
         w = csv.DictWriter(f, fieldnames=["row_id", "text_label", "ref_label"])
         w.writeheader()
         for i in range(100):
-            w.writerow({"row_id": f"r{i}", "text_label": "CORRECT_VERBATIM" if i < 95 else "", "ref_label": ""})
+            w.writerow(
+                {
+                    "row_id": f"r{i}",
+                    "text_label": "CORRECT_VERBATIM" if i < 95 else "",
+                    "ref_label": "",
+                }
+            )
     sealed = tmp_path / "sealed.jsonl"
-    sealed.write_text("".join(json.dumps({"row_id": f"r{i}", "prompt_id": "p1", "verdict": "EXACT", "candidate_ref_status": None}) + "\n" for i in range(100)), encoding="utf-8")
-    monkeypatch.setattr(sys, "argv", ["score_eval.py", "--labels", str(labels), "--sealed", str(sealed)])
+    sealed.write_text(
+        "".join(
+            json.dumps(
+                {
+                    "row_id": f"r{i}",
+                    "prompt_id": "p1",
+                    "verdict": "EXACT",
+                    "candidate_ref_status": None,
+                }
+            )
+            + "\n"
+            for i in range(100)
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        sys, "argv", ["score_eval.py", "--labels", str(labels), "--sealed", str(sealed)]
+    )
     score.main()
     out = capsys.readouterr().out
     assert "label counts" in out

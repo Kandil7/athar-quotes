@@ -36,7 +36,7 @@
 
 **Blocked on human action:** blind labeling of v2/held-out sheets, specialist review for uncertain hadith/matn-vs-riwaya, and one-time held-out scoring.
 
-## ? What you get
+## ✒️ What you get
 
 | Verdict | Meaning | How to present it |
 |---|---|---|
