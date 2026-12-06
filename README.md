@@ -2,7 +2,7 @@
 
 [![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![License](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-112%20passed-brightgreen?logo=pytest&logoColor=white)](#development)
+[![CI](https://github.com/Kandil7/athar-quotes/actions/workflows/ci.yml/badge.svg)](https://github.com/Kandil7/athar-quotes/actions/workflows/ci.yml)
 [![Ruff](https://img.shields.io/badge/lint-ruff-261230?logo=ruff&logoColor=white)](#development)
 [![Type%20checked](https://img.shields.io/badge/types-mypy-2A6DB2)](#development)
 [![Status](https://img.shields.io/badge/eval-synthetic%20gates%20measured-blue)](docs/eval/2026-12-05-verify-citation.md)
@@ -24,6 +24,8 @@
 - [🛠️ Scripts and tools](#-scripts-and-tools)
 - [🗂️ Project layout](#-project-layout)
 - [⚠️ Limitations](#-limitations)
+- [📚 Data sources and licenses](#-data-sources-and-licenses)
+- [🔒 Data and safety](#-data-and-safety)
 - [🧪 Development](#-development)
 
 ## 📌 Status
@@ -42,7 +44,7 @@
 
 | Verdict | Meaning | How to present it |
 |---|---|---|
-| `EXACT` | Normalized text matches the source | Safe to show as verified quotation |
+| `EXACT` | Normalized text matches the loaded reference | Show as exact text match in loaded reference (not a ruling/authenticity claim) |
 | `NEAR` | Close wording match | Show as “close match; compare wording” |
 | `NOT_FOUND` | Not confirmed in indexed sources | Not proof of fabrication |
 | `TOO_SHORT` | Too little text to verify safely | Ask for more context / do not confirm |
@@ -101,7 +103,7 @@ Verifies a provided span directly.
 Verifies text against a claimed reference.
 
 - Quran refs: `2:255`, `1:1-1:3`
-- Hadith refs: `bukhari:1`, `muslim:223`
+- Hadith refs: `bukhari:1` (collection:number)
 - Collection scope: `bukhari`, `muslim`, `abudawud`, ...
 
 ## 📜 `verify_citation` contract
@@ -116,6 +118,7 @@ Rules:
 - Quran range must be same-surah, ascending, and existing.
 - Hadith ranges are not supported.
 - Hadith numbers may contain `.` (e.g. `bukhari:774.2`).
+- Non-Bukhari numbering: dataset keys may follow a specific numbering scheme (e.g. Sunnah.com global `hadith_number`), which can differ from common printed numbering. Prefer collection-scope claims when numbering is unresolved.
 - `CONFIRMED_NEAR` is a close match, not a verified quotation.
 
 ## 🔎 Detector behavior
@@ -145,7 +148,7 @@ See `docs/eval/2026-12-05-verify-citation.md`.
 - Citation gates (n=500/gate, seeds 7/11/13): splice 1477/1500, one_word_changed 1456/1500 (weakest seed7 476/500), fragment exact 1500/1500, wrong-ref 1496/1500.
 - Collection-scope pruning: 0 equivalence diffs on confirmed cases; large latency improvement.
 
-These are synthetic/contract checks, not real LLM-output performance.
+Some splice/control gate definitions were adjusted post-hoc after inspection (see eval report). These are synthetic/contract checks, not real LLM-output performance.
 
 ### Real LLM-output eval (human-labeled)
 
@@ -218,7 +221,7 @@ tests/              unit + integration + architecture tests
 
 - `NOT_FOUND` means not confirmed in the loaded corpus, not “fabricated”.
 - Real LLM-output performance is not measured yet.
-- Wrong-collection trap 32-row mislabel claim is unresolved (matn-vs-riwaya not confirmed).
+- A small wrong-collection-trap review (32 rows flagged as near-matches in collection scope) is unresolved; it needs specialist matn-vs-riwaya confirmation and is documented in `docs/eval/2026-12-05-verify-citation.md`.
 - Hadith numbering can differ from dataset keys (example: Muslim `hadith_number` vs `in_book_number`); record numbering source.
 - Untagged Quran scan can flag common phrases.
 - Quoted spans containing quote chars inside are rejected (known recall loss).
@@ -237,6 +240,19 @@ uv run ruff check .
 uv run mypy src
 uv run pytest -q
 ```
+
+## 📚 Data sources and licenses
+
+The library code is MIT-licensed. Reference texts are **not** bundled in this repo.
+
+When you load data via Hugging Face loaders (`HuggingFaceQuranSource`, `HuggingFaceHadithSource`), you are responsible for reviewing and complying with the upstream dataset/source licenses and terms before redistribution or commercial use.
+
+Current eval/docs reference QuranLab datasets used in this workspace:
+- `quranlab/quran`
+- `quranlab/hadith`
+- `quranlab/islamic-corpus-graph`
+
+Check the dataset cards/licenses on Hugging Face for the exact terms and attribution requirements.
 
 ## 🔒 Data and safety
 
