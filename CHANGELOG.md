@@ -8,4 +8,5 @@
 - Collection-scope citation verification and lossless pruning for weighted matcher.
 - Hadith grade lookup (raw source records only; no normalized verdict).
 - Eval tooling: blind sheet builder, workbook builder, scorer, draft-label helper.
-- Documentation: README, status, analysis plan, eval report.
+- Documentation: README, status, analysis plan, eval report, scripts, contributing/security.
+- Known limitation: real LLM-output performance is not yet measured (human-labeled held-out eval required).
