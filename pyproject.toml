@@ -9,7 +9,27 @@ description = "Detect and verify Qur'an and Hadith quotations in Arabic text (de
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
+authors = [{ name = "Mohamed Kandil" }]
+keywords = ["quran", "hadith", "arabic", "nlp", "citation-verification", "rag", "islamic"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Text Processing :: Linguistic",
+  "Typing :: Typed",
+]
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/Kandil7/athar-quotes"
+Repository = "https://github.com/Kandil7/athar-quotes"
+Issues = "https://github.com/Kandil7/athar-quotes/issues"
+Documentation = "https://github.com/Kandil7/athar-quotes#readme"
 
 [project.optional-dependencies]
 hf = ["datasets>=2.19"]
