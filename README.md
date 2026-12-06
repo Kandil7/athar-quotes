@@ -6,6 +6,7 @@
 [![Ruff](https://img.shields.io/badge/lint-ruff-261230?logo=ruff&logoColor=white)](#development)
 [![Type%20checked](https://img.shields.io/badge/types-mypy-2A6DB2)](#development)
 [![Status](https://img.shields.io/badge/eval-synthetic%20gates%20measured-blue)](docs/eval/2026-12-05-verify-citation.md)
+[![Code Graph](https://img.shields.io/badge/code_graph-codebase--intelligence-6f42c1)](docs/CODEBASE-INTELLIGENCE.md)
 
 > Deterministic verification for Qur'an and Hadith quotations in Arabic text.
 
