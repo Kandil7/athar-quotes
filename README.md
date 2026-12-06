@@ -11,20 +11,20 @@
 
 `athar-quotes` detects quoted religious spans in free text and verifies them against a reference corpus. It is built to sit behind an LLM (RAG, chatbot, answer checker) as a citation guardrail. Verification is deterministic: no LLM decides the verdict.
 
-## ?? Quick links
+## 🧭 Quick links
 
-- [?? Status](#-status)
-- [?? Quick start](#-quick-start)
-- [?? API](#-api)
-- [?? Citation contract](#-verify_citation-contract)
-- [?? Detector behavior](#-detector-behavior)
-- [?? Evaluation workflow](#-evaluation-workflow)
-- [??? Scripts and tools](#-scripts-and-tools)
-- [??? Project layout](#-project-layout)
-- [?? Limitations](#-limitations)
-- [?? Development](#-development)
+- [📌 Status](#-status)
+- [🚀 Quick start](#-quick-start)
+- [🧩 API](#-api)
+- [📜 Citation contract](#-verify_citation-contract)
+- [🔎 Detector behavior](#-detector-behavior)
+- [📊 Evaluation workflow](#-evaluation-workflow)
+- [🛠️ Scripts and tools](#-scripts-and-tools)
+- [🗂️ Project layout](#-project-layout)
+- [⚠️ Limitations](#-limitations)
+- [🧪 Development](#-development)
 
-## ?? Status
+## 📌 Status
 
 | Area | State |
 |---|---|
@@ -47,9 +47,9 @@
 
 The library verifies wording and citation. It does **not** grade hadith authenticity.
 
-## ?? Quick start
+## 🚀 Quick start
 
-### ?? Install
+### 📦 Install
 
 ```bash
 pip install -e ".[dev]"        # tests, lint, types
@@ -59,7 +59,7 @@ pip install -e ".[api]"        # FastAPI app
 
 Requirements: Python 3.10+.
 
-### ?? Verify text
+### ▶️ Verify text
 
 ```python
 from athar_quotes import build_service
@@ -78,7 +78,7 @@ for item in items:
     print(item.source, item.verdict, [m.ref for m in item.result.matches])
 ```
 
-## ?? API
+## 🧩 API
 
 ### `check_text(text, scan_untagged=True)`
 
@@ -102,7 +102,7 @@ Verifies text against a claimed reference.
 - Hadith refs: `bukhari:1`, `muslim:223`
 - Collection scope: `bukhari`, `muslim`, `abudawud`, ...
 
-## ?? `verify_citation` contract
+## 📜 `verify_citation` contract
 
 | Input | Confirmed result | Not confirmed result | Notes |
 |---|---|---|---|
@@ -116,7 +116,7 @@ Rules:
 - Hadith numbers may contain `.` (e.g. `bukhari:774.2`).
 - `CONFIRMED_NEAR` is a close match, not a verified quotation.
 
-## ?? Detector behavior
+## 🔎 Detector behavior
 
 Detection is rule-based (`src/athar_quotes/domain/detection.py`):
 
@@ -133,7 +133,7 @@ Hardening (frozen):
 
 Tradeoff: quranlab Quran contains 600 verses with <=3 normalized words; uncued short verses can be missed by design.
 
-## ?? Evaluation workflow
+## 📊 Evaluation workflow
 
 ### Measured (synthetic/contract)
 
@@ -174,7 +174,7 @@ Draft assist (optional, not ground truth):
 ./scripts/stop_jais_server.ps1
 ```
 
-## ??? Scripts and tools
+## 🛠️ Scripts and tools
 
 See [`scripts/README.md`](scripts/README.md) for full command details.
 
@@ -192,7 +192,7 @@ See [`scripts/README.md`](scripts/README.md) for full command details.
 | `tools/eval/score_eval.py` | Metrics scorer (Wilson, 95% guard) |
 | `tools/eval/draft_label_jais.py` | Jais draft-label helper |
 
-## ??? Project layout
+## 🗂️ Project layout
 
 ```text
 src/athar_quotes/
@@ -212,7 +212,7 @@ docs/
 tests/              unit + integration + architecture tests
 ```
 
-## ?? Limitations
+## ⚠️ Limitations
 
 - `NOT_FOUND` means not confirmed in the loaded corpus, not “fabricated”.
 - Real LLM-output performance is not measured yet.
@@ -222,7 +222,7 @@ tests/              unit + integration + architecture tests
 - Quoted spans containing quote chars inside are rejected (known recall loss).
 - Grade lookup coverage is limited by source data; never expose normalized grade/confidence as a verdict.
 
-## ?? Development
+## 🧪 Development
 
 ```powershell
 ./scripts/run_checks.ps1
@@ -236,7 +236,7 @@ uv run mypy src
 uv run pytest -q
 ```
 
-## ?? Data and safety
+## 🔒 Data and safety
 
 - Large datasets/models/checkpoints belong in `D:\AI\` (not Git).
 - Sealed verifier outputs are gitignored (`verifier_sealed*.jsonl`).
