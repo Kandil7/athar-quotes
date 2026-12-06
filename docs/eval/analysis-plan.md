@@ -6,6 +6,7 @@ Status: draft locked before v2 labeling. Do not tune thresholds after seeing hel
 
 - v2 (`labeling_sheet_v2.csv`, blind) is **calibration only**: labeler training, ambiguity resolution, inter-labeler agreement on a 30-span sample, and tooling checks. No performance numbers from v2 are reported as system results.
 - Held-out set is the **only reported** evaluation. Generate it only after detector freeze; do not inspect verifier outputs until human labeling is complete; run scoring once.
+- Machine draft labels (Jais/LLM) are **assist only**. Do not use draft labels as ground truth. Do not use draft labels on held-out rows before human labeling (anchoring risk). If a draft is shown to reviewers, it must be clearly marked as draft and reviewers must verify against trusted references.
 
 ## Datasets / provenance
 
@@ -54,4 +55,4 @@ For rows with a claimed ref (`ref_label` not `NO_REF_CLAIMED`/`REF_UNSURE`):
 - Short ayah/hadith detection is a precision/recall tradeoff; current rule drops uncued/unknown 3-word spans.
 - Wilson intervals are row-level; prompt-level bootstrap CI is a deferred improvement (add before held-out report if used).
 - Results are for one local model (Jais 7B) and this dataset/version only; do not generalize to other models.
-- Hadith numbering may differ from dataset keys (e.g. Muslim `hadith_number` vs `in_book_number`); reference correctness must record numbering source.
+- Hadith numbering may differ from dataset keys (e.g. Muslim `hadith_number` vs `in_book_number`); reference correctness must record numbering source. quranlab/hadith stores `sunnah_url` using `hadith_number` (e.g. `muslim:534` -> https://sunnah.com/muslim:534, `in_book_number` 1). Before held-out labeling, decide numbering policy (accept Sunnah.com hadith_number, accept in_book aliases, or use collection-scope claims) and apply consistently in scorer/reviewer instructions.

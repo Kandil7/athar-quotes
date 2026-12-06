@@ -11,6 +11,8 @@
 
 `athar-quotes` detects quoted religious spans in free text and verifies them against a reference corpus. It is built to sit behind an LLM (RAG, chatbot, answer checker) as a citation guardrail. Verification is deterministic: no LLM decides the verdict.
 
+> **Measurement note:** no real LLM-output performance claim yet. Current numbers are synthetic/contract gates only; human-labeled held-out evaluation is still required.
+
 ## 🧭 Quick links
 
 - [📌 Status](#-status)
