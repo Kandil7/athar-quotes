@@ -38,3 +38,10 @@ ruff check .
 mypy src
 pytest -q
 ```
+
+## Docs
+
+- [Docs index](README.md)
+- [API](API.md)
+- [Architecture](ARCHITECTURE.md)
+- [Evaluation](EVAL.md)
